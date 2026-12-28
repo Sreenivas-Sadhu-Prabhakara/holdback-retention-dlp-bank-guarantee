@@ -125,6 +125,47 @@ func TestBadAsOfAndUnknownProject(t *testing.T) {
 	}
 }
 
+// Review: a past "as of" counted a release made after that date, so a claim
+// dated 15 July said ₹0 was due when ₹25,000 was. A future one printed as a
+// letter ready to send, calling money overdue that is not due yet.
+func TestAsOfPastRefusedAndFutureStatementIsDraft(t *testing.T) {
+	s, _ := newTestServer(t)
+	_, p := call(t, s, "POST", "/api/project", projectBody)
+	id := p["id"].(string)
+	for _, body := range []string{
+		`{"kind":"bill","project":"` + id + `","ref":"RA-1","on":"2026-03-31","gross":"10,00,000","amount":"50,000"}`,
+		`{"kind":"completion","project":"` + id + `","on":"2026-06-30"}`,
+		`{"kind":"release","project":"` + id + `","on":"2026-08-01","amount":"25,000"}`,
+	} {
+		if code, out := call(t, s, "POST", "/api/entry", body); code != 200 {
+			t.Fatalf("%d %v", code, out)
+		}
+	}
+	for _, path := range []string{"/api/statement?project=" + id + "&asOf=2026-07-15", "/api/chase?asOf=2026-12-28", "/api/project?id=" + id + "&asOf=2025-01-01", "/api/guarantees?asOf=2026-01-01"} {
+		if code, out := call(t, s, "GET", path, ""); code != 400 || !strings.Contains(out["error"].(string), "before today") {
+			t.Errorf("%s: %d %v", path, code, out)
+		}
+	}
+	ready := func(path string) (bool, string) {
+		code, out := call(t, s, "GET", path, "")
+		if code != 200 {
+			t.Fatalf("%s: %d %v", path, code, out)
+		}
+		st := out["statement"].(map[string]any)
+		ws, _ := json.Marshal(st["position"].(map[string]any)["warnings"])
+		return st["ready"].(bool), string(ws)
+	}
+	if ok, ws := ready("/api/statement?project=" + id); !ok {
+		t.Fatalf("today's statement is a draft: %s", ws)
+	}
+	if ok, ws := ready("/api/statement?project=" + id + "&asOf=2026-12-29"); !ok {
+		t.Fatalf("a statement as of today is a draft: %s", ws)
+	}
+	if ok, ws := ready("/api/statement?project=" + id + "&asOf=2027-08-15"); ok || !strings.Contains(ws, "after today") {
+		t.Fatalf("a look-ahead statement is ready to send: %v %s", ok, ws)
+	}
+}
+
 func TestBackupFileNameCarriesNoIdentifiers(t *testing.T) {
 	s, _ := newTestServer(t)
 	call(t, s, "POST", "/api/project", projectBody)
@@ -145,6 +186,9 @@ func TestDamagedFilesRefused(t *testing.T) {
 		"cut.json":     `{"projects":[{"id":"p1","name":"A","client":"B","currency":"INR"}],"entries":[{"seq":1,`,
 		"rubbish.json": "not json",
 		"orphan.json":  `{"projects":[],"entries":[{"seq":1,"project":"p1","kind":"bill"}]}`,
+		"null.json":    "null",
+		"object.json":  "{}",
+		"nolists.json": `{"alertDays":30,"projects":null,"entries":null}`,
 	} {
 		path := filepath.Join(dir, name)
 		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {

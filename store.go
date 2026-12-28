@@ -47,6 +47,13 @@ func OpenStore(path string) (*Store, error) {
 		// An empty file is a cut-off one, not a new register. Opening it as new would hide the loss.
 		return nil, fmt.Errorf("the data file %s is empty: put your backup copy in its place, or delete the file to start a new register", absolute)
 	}
+	// Every file this tool writes has both lists. "null" or "{}" would decode
+	// without error into an empty ledger, so it is refused like a cut-off file.
+	var keys map[string]json.RawMessage
+	if json.Unmarshal(raw, &keys) == nil && (keys == nil || keys["projects"] == nil || keys["entries"] == nil ||
+		string(keys["projects"]) == "null" || string(keys["entries"]) == "null") {
+		return nil, fmt.Errorf("the data file %s has no projects or entries list, so it is not a HoldBack ledger: restore your backup copy, or move the file aside to start a new one", absolute)
+	}
 	loaded := holdback.New()
 	if err := json.Unmarshal(raw, loaded); err != nil {
 		return nil, fmt.Errorf("the data file %s is not valid JSON: %w", absolute, err)

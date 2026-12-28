@@ -124,6 +124,7 @@
   function loadState() {
     return api("GET", "/api/state").then(function (s) {
       state = s;
+      byId("asof").min = s.today; // the server refuses a past date: entries are not filtered by date
       byId("data-file").textContent = s.dataFile;
       byId("data-file-full").textContent = s.dataFile;
       setVal("set-name", s.contractor.name);
@@ -653,11 +654,18 @@
   byId("st-ask").addEventListener("change", drawStatement);
   byId("st-print").addEventListener("click", function () { window.print(); });
 
+  // Two draws can overlap (a window focus and a tab click): only the latest
+  // may render, or the printed letter carries two statements.
+  var statementDraw = 0;
   function drawStatement() {
-    var host = byId("statement"), id = val("st-project");
+    var host = byId("statement"), id = val("st-project"), mine = ++statementDraw;
     clear(host);
     if (!id) { host.appendChild(el("p", "empty", "Choose a project to prepare its claim.")); return Promise.resolve(); }
-    return api("GET", "/api/statement" + q({ project: id, asOf: asOf() })).then(function (res) { renderStatement(host, res.statement, res.generatedAt); }, fail);
+    return api("GET", "/api/statement" + q({ project: id, asOf: asOf() })).then(function (res) {
+      if (mine !== statementDraw) return;
+      clear(host);
+      renderStatement(host, res.statement, res.generatedAt);
+    }, fail);
   }
 
   function renderStatement(host, st, generatedAt) {

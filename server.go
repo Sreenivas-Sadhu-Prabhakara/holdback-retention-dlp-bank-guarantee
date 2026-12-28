@@ -89,8 +89,14 @@ func (s *Server) asOf(r *http.Request) (holdback.Date, error) {
 	if err != nil {
 		return d, err
 	}
+	today := s.today()
 	if d.Zero() {
-		return s.today(), nil
+		return today, nil
+	}
+	// Entries are not filtered by their dates, so a past "as of" would count
+	// bills and releases that came later and print wrong held and due figures.
+	if d.Before(today) {
+		return d, fmt.Errorf("as of %s is before today (%s): only today or a later date can be shown, because bills and releases recorded since would still be counted", d, today)
 	}
 	return d, nil
 }
@@ -188,7 +194,7 @@ func (s *Server) handleStatement(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var out holdback.Statement
-	s.store.Read(func(reg *holdback.Register) { out, err = reg.Statement(r.URL.Query().Get("project"), asOf) })
+	s.store.Read(func(reg *holdback.Register) { out, err = reg.Statement(r.URL.Query().Get("project"), asOf, s.today()) })
 	if err != nil {
 		writeError(w, http.StatusNotFound, err)
 		return

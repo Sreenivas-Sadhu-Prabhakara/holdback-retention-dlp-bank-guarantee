@@ -194,8 +194,10 @@ type Statement struct {
 	Ready      bool        `json:"ready"` // false while a ledger warning stands; the page stamps it DRAFT
 }
 
-// Statement gathers one project's statement as of a date.
-func (r *Register) Statement(projectID string, asOf Date) (Statement, error) {
+// Statement gathers one project's statement as of a date. One worked out for a
+// date after today is a look-ahead: it is stamped DRAFT, because sent today it
+// would claim as due or overdue money that is not yet.
+func (r *Register) Statement(projectID string, asOf, today Date) (Statement, error) {
 	pos, err := r.Position(projectID, asOf)
 	if err != nil {
 		return Statement{}, err
@@ -204,5 +206,10 @@ func (r *Register) Statement(projectID string, asOf Date) (Statement, error) {
 	if err != nil {
 		return Statement{}, err
 	}
-	return Statement{Contractor: r.Contractor, Position: pos, Guarantees: gs, Ready: pos.Held >= 0 && pos.TermsSeq > 0}, nil
+	ready := pos.Held >= 0 && pos.TermsSeq > 0
+	if asOf.After(today) {
+		ready = false
+		pos.Warnings = append(pos.Warnings, fmt.Sprintf("Worked out for %s, which is after today (%s): a look-ahead, not a claim to send now. Clear the As of date to prepare the letter.", asOf, today))
+	}
+	return Statement{Contractor: r.Contractor, Position: pos, Guarantees: gs, Ready: ready}, nil
 }
