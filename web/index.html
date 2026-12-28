@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>HoldBack — Retention, DLP &amp; Bank-Guarantee Release Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> HoldBack <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your ledger is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction · India and the Philippines</p>
+    <h1>Retention, DLP and bank-guarantee release tracker</h1>
+    <p class="lede">Every bill keeps back a share as retention, and it comes back only when you ask for it on time. Record what each bill held back, the completion date and the defects liability period, and the guarantees you gave. HoldBack works out what is due when, which guarantee to renew or get back, and prints the claim.</p>
+    <div class="who">
+      <span class="pill">Contractors and sub-contractors</span>
+      <span class="pill reg">Your contract's terms · no rate built in</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave empty for today, or look ahead to a date</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="chase" aria-pressed="true">Chase list</button>
+    <button type="button" data-tab="project" aria-pressed="false">Projects</button>
+    <button type="button" data-tab="record" aria-pressed="false">Record</button>
+    <button type="button" data-tab="bg" aria-pressed="false">Guarantees</button>
+    <button type="button" data-tab="statement" aria-pressed="false">Claim statement</button>
+    <button type="button" data-tab="new" aria-pressed="false">New project</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- chase list -->
+  <section class="card panel" id="panel-chase">
+    <h2>What to chase, across every project</h2>
+    <div id="chase-totals"></div>
+    <div id="chase-items"></div>
+    <p class="note">Worked out only from what you recorded here. A bill you have not entered is not counted, and a tranche whose trigger date is not recorded is listed as <strong>cannot be dated</strong>, never as not due. Rupee and peso totals are kept apart.</p>
+  </section>
+
+  <!-- projects -->
+  <section class="card panel" id="panel-project" hidden>
+    <h2>Project ledger</h2>
+    <div class="field">
+      <label for="project-pick">Project</label>
+      <select id="project-pick" class="project-select"></select>
+    </div>
+    <div id="project-body"></div>
+  </section>
+
+  <!-- record -->
+  <section class="card panel" id="panel-record" hidden>
+    <h2>Record a bill, a release or a date</h2>
+    <p class="hint">Entries are never edited or deleted. A correction is a new entry that replaces the old one; both stay in the ledger.</p>
+    <div class="correcting" id="correcting" hidden>
+      <span id="correcting-text"></span>
+      <button type="button" class="btn ghost small" id="correct-cancel">Cancel the correction</button>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="rec-project">Project</label>
+        <select id="rec-project" class="project-select"></select>
+      </div>
+      <div class="field">
+        <label for="rec-kind">What happened</label>
+        <select id="rec-kind">
+          <option value="bill">A bill was certified, with retention deducted</option>
+          <option value="release">Retention was paid back to us</option>
+          <option value="completion">The works were completed (DLP starts)</option>
+          <option value="dlp_end">The client stated the DLP end date</option>
+          <option value="terms">The retention terms are different</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="kindform" data-kind="bill">
+      <div class="row3">
+        <div class="field"><label for="bill-ref">Bill number</label><div class="inp"><input type="text" id="bill-ref" placeholder="e.g. RA-4" autocomplete="off"></div></div>
+        <div class="field"><label for="bill-on">Bill date <span class="hint">as certified</span></label><div class="inp"><input type="date" id="bill-on"></div></div>
+        <div class="field"><label for="bill-gross">Work value <span class="hint">that retention was worked on</span></label><div class="inp"><input type="text" id="bill-gross" inputmode="decimal" placeholder="e.g. 4,50,000.00"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="bill-amount">Retention deducted <span class="hint">exactly as on the bill</span></label><div class="inp"><input type="text" id="bill-amount" inputmode="decimal" placeholder="e.g. 22,500.00"></div></div>
+        <div class="field"><label for="bill-note">Note <span class="hint">optional</span></label><div class="inp"><input type="text" id="bill-note"></div></div>
+      </div>
+      <p class="hint" id="bill-expect" aria-live="polite"></p>
+    </div>
+
+    <div class="kindform" data-kind="release" hidden>
+      <div class="row3">
+        <div class="field"><label for="rel-on">Date received</label><div class="inp"><input type="date" id="rel-on"></div></div>
+        <div class="field"><label for="rel-amount">Amount released</label><div class="inp"><input type="text" id="rel-amount" inputmode="decimal" placeholder="e.g. 1,10,000.00"></div></div>
+        <div class="field"><label for="rel-ref">Reference <span class="hint">cheque, UTR or voucher</span></label><div class="inp"><input type="text" id="rel-ref"></div></div>
+      </div>
+      <div class="field"><label for="rel-note">Note <span class="hint">optional</span></label><div class="inp"><input type="text" id="rel-note"></div></div>
+    </div>
+
+    <div class="kindform" data-kind="completion" hidden>
+      <div class="row2">
+        <div class="field"><label for="comp-on">Completion date <span class="hint">on the completion or taking-over certificate</span></label><div class="inp"><input type="date" id="comp-on"></div></div>
+        <div class="field"><label for="comp-note">Certificate reference <span class="hint">optional</span></label><div class="inp"><input type="text" id="comp-note"></div></div>
+      </div>
+    </div>
+
+    <div class="kindform" data-kind="dlp_end" hidden>
+      <p class="hint">Use this when the client or engineer states a DLP end that differs from completion plus the DLP months: an extension for a repaired defect, or a certificate with its own date.</p>
+      <div class="row2">
+        <div class="field"><label for="dlp-on">DLP ends on</label><div class="inp"><input type="date" id="dlp-on"></div></div>
+        <div class="field"><label for="dlp-note">Where this date comes from <span class="hint">required</span></label><div class="inp"><input type="text" id="dlp-note" placeholder="e.g. Engineer's letter ref. and date"></div></div>
+      </div>
+    </div>
+
+    <div class="kindform" data-kind="terms" hidden>
+      <p class="hint">These replace the project's current terms. Every check and due date is then worked against the new ones; bills entered under the old rate say so.</p>
+      <div id="terms-edit-host"></div>
+    </div>
+
+    <div class="btnrow"><button type="button" class="btn primary" id="rec-save">Record it</button></div>
+  </section>
+
+  <!-- guarantees -->
+  <section class="card panel" id="panel-bg" hidden>
+    <h2>Bank guarantees given to clients</h2>
+    <div id="bg-list"></div>
+    <h3 class="sub" id="bg-form-title">Record a guarantee</h3>
+    <div class="correcting" id="bg-correcting" hidden>
+      <span id="bg-correcting-text"></span>
+      <button type="button" class="btn ghost small" id="bg-correct-cancel">Cancel the correction</button>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="bg-project">Project</label><select id="bg-project" class="project-select"></select></div>
+      <div class="field"><label for="bg-purpose">Purpose</label><select id="bg-purpose"></select></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="bg-number">Guarantee number</label><div class="inp"><input type="text" id="bg-number" autocomplete="off"></div></div>
+      <div class="field"><label for="bg-bank">Issuing bank</label><div class="inp"><input type="text" id="bg-bank"></div></div>
+      <div class="field"><label for="bg-amount">Amount</label><div class="inp"><input type="text" id="bg-amount" inputmode="decimal" placeholder="e.g. 5,00,000.00"></div></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="bg-issued">Issued on</label><div class="inp"><input type="date" id="bg-issued"></div></div>
+      <div class="field"><label for="bg-expires">Expires on <span class="hint">as printed</span></label><div class="inp"><input type="date" id="bg-expires"></div></div>
+      <div class="field"><label for="bg-claim">Claim period ends <span class="hint">if the BG states one</span></label><div class="inp"><input type="date" id="bg-claim"></div></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="bg-needed">Needed until <span class="hint" id="bg-needed-hint">leave empty for a performance or retention BG: the DLP end is used</span></label><div class="inp"><input type="date" id="bg-needed"></div></div>
+      <div class="field"><label for="bg-note">Note <span class="hint">optional</span></label><div class="inp"><input type="text" id="bg-note"></div></div>
+    </div>
+    <div class="btnrow"><button type="button" class="btn primary" id="bg-save">Record the guarantee</button></div>
+  </section>
+
+  <!-- statement -->
+  <section class="card panel" id="panel-statement" hidden>
+    <h2>Retention release claim</h2>
+    <div class="row2 noprint">
+      <div class="field"><label for="st-project">Project</label><select id="st-project" class="project-select"></select></div>
+      <div class="field"><label for="st-ask">Ask for <span class="hint">what the letter demands</span></label>
+        <select id="st-ask">
+          <option value="due">What is due now</option>
+          <option value="all">Everything still held, with dates</option>
+        </select>
+      </div>
+    </div>
+    <div class="btnrow noprint"><button type="button" class="btn primary" id="st-print">Print or save as PDF</button></div>
+    <article id="statement" class="statement"></article>
+  </section>
+
+  <!-- new project -->
+  <section class="card panel" id="panel-new" hidden>
+    <h2>New project</h2>
+    <p class="hint">Copy the terms from your own contract. Nothing here is a default from any law or standard form.</p>
+    <div class="row2">
+      <div class="field"><label for="np-name">Project name</label><div class="inp"><input type="text" id="np-name" placeholder="as on the work order"></div></div>
+      <div class="field"><label for="np-client">Client</label><div class="inp"><input type="text" id="np-client"></div></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="np-ref">Contract or work-order reference <span class="hint">optional</span></label><div class="inp"><input type="text" id="np-ref"></div></div>
+      <div class="field"><label for="np-currency">Currency <span class="hint">fixed once created</span></label>
+        <select id="np-currency">
+          <option value="INR">Indian rupee (₹)</option>
+          <option value="PHP">Philippine peso (₱)</option>
+        </select>
+      </div>
+    </div>
+    <div id="terms-new-host"></div>
+    <div class="btnrow"><button type="button" class="btn primary" id="np-save">Create the project</button></div>
+  </section>
+
+  <!-- settings -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings and your data</h2>
+    <div class="row2">
+      <div class="field"><label for="set-name">Your business name <span class="hint">heads the claim statement</span></label><div class="inp"><input type="text" id="set-name"></div></div>
+      <div class="field"><label for="set-days">Look-ahead <span class="hint">days before a date to start warning</span></label><div class="inp"><input type="text" id="set-days" inputmode="numeric"></div></div>
+    </div>
+    <div class="field"><label for="set-address">Address <span class="hint">optional</span></label><div class="inp"><input type="text" id="set-address"></div></div>
+    <div class="btnrow"><button type="button" class="btn primary" id="set-save">Save settings</button>
+      <a class="btn ghost" href="/api/backup.json" download>Download a backup copy</a></div>
+    <p class="note">Your ledger is one file on this computer: <span id="data-file-full" class="mono"></span>. Anyone who can open your user account's files can read it; it is written readable by your user only. Nothing is sent anywhere. Back it up by copying that file or the download above. The look-ahead is this tool's own convention, not a rule.</p>
+    <p class="hint">Projects can be renamed on the Projects tab. Related Open MSME tools: RAbill builds the running-account bills that deduct this retention, and SubLedger tracks retention you hold back from your own sub-contractors. Find both from <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>HoldBack · part of Open MSME · MIT licensed · no data leaves this machine</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<template id="terms-template">
+  <div class="terms-form">
+    <div class="row3">
+      <div class="field"><label data-for="rate">Retention per bill <span class="hint">% of work value</span></label><div class="inp has-suf"><input type="text" data-f="rate" inputmode="decimal" placeholder="from your contract"><span class="suf">%</span></div></div>
+      <div class="field"><label data-for="dlp">Defects liability period <span class="hint">months</span></label><div class="inp"><input type="text" data-f="dlp" inputmode="numeric" placeholder="from your contract"></div></div>
+      <div class="field"><label data-for="pay">Client pays within <span class="hint">days of a release falling due</span></label><div class="inp"><input type="text" data-f="pay" inputmode="numeric" placeholder="0 if not stated"></div></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label data-for="cap">Retention cap <span class="hint">% of contract value, optional</span></label><div class="inp has-suf"><input type="text" data-f="cap" inputmode="decimal"><span class="suf">%</span></div></div>
+      <div class="field"><label data-for="value">Contract value <span class="hint">needed for a cap</span></label><div class="inp"><input type="text" data-f="value" inputmode="decimal"></div></div>
+      <div class="field"><label data-for="clause">Contract clause <span class="hint">printed on the claim</span></label><div class="inp"><input type="text" data-f="clause" placeholder="e.g. GCC clause no."></div></div>
+    </div>
+    <h3 class="sub">How the retention comes back</h3>
+    <p class="hint">Each tranche is a share of all retention deducted. The shares must add up to 100%.</p>
+    <div class="tranches" data-f="tranches"></div>
+    <div class="btnrow">
+      <button type="button" class="btn ghost" data-act="add-tranche">Add a tranche</button>
+      <button type="button" class="btn ghost" data-act="half-half">Fill: half on completion, half at the DLP end</button>
+    </div>
+    <p class="hint">That two-half shape is one common pattern, for example FIDIC's MDB Harmonised Conditions (2010), Sub-Clause 14.9. Many contracts differ. Use what yours says.</p>
+  </div>
+</template>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

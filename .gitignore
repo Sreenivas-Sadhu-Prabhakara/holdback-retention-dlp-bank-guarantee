@@ -1,0 +1,14 @@
+# the built binary
+/holdback-retention-dlp-bank-guarantee
+/holdback-retention-dlp-bank-guarantee.exe
+
+# the ledger: the contractor's money and bank details, never commit it
+*-data.json
+*-data.json.tmp-*
+
+.tmp/
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

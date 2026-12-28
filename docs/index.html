@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>HoldBack — Retention, DLP &amp; Bank-Guarantee Release Tracker · Open MSME</title>
+<meta name="description" content="A free, offline tool for contractors that records the retention deducted on every bill, dates each release from the completion date and defects liability period, watches the bank guarantees you gave, and prints a release-claim statement.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> HoldBack <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction · India and the Philippines</p>
+    <h1>Retention, DLP and bank-guarantee release tracker</h1>
+    <p class="lede">Every certified bill keeps back a share as retention. It comes back in tranches, usually some on completion and the rest when the defects liability period ends, but only if you ask on time. Across several projects nobody remembers what is held, when each tranche falls due, or when the bank guarantees given to clients run out. HoldBack keeps it all in one ledger on your own computer and tells you what to chase.</p>
+    <div class="who">
+      <span class="pill">Contractors and sub-contractors</span>
+      <span class="pill reg">Your contract's terms · no rate built in</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>It records retention bill by bill.</strong> For each bill you enter its number, date, the value of work the retention was worked on, and the retention actually deducted, exactly as on the bill. The tool checks each one against the rate in your contract and against any cap, and flags a difference in money: "₹10,000.00 more deducted than 5% of the work value". A difference of up to one rupee or peso is labelled as probable rounding.</p>
+    <p><strong>It dates every release.</strong> You record the completion date once it is certified. The defects liability period (DLP) end is completion plus the DLP months, or the date the client or engineer has stated, if you record one. Each tranche then has a "falls due" date and a "pay by" date (falls due plus the client's payment period), and a status: not yet due, due, overdue, released, or <strong>cannot be dated</strong>. Retention whose trigger date is unknown is never shown as "not due".</p>
+    <p><strong>It watches your bank guarantees.</strong> Performance, retention-in-lieu, mobilisation-advance and other guarantees, with issue and expiry dates, any claim period, extensions, and whether each was returned or invoked. It warns when one is about to expire, when it expires before the date the cover is needed (the DLP end, for a performance or retention guarantee), when it has expired and is still not back, and when its purpose has ended and you should ask for it back.</p>
+    <p><strong>It prints the claim.</strong> One page per project: the bills and their retention, what was released, what is held, the release schedule, the amount you now ask for and why, and the guarantees the client still holds. Print it or save it as a PDF and send it.</p>
+
+    <h2>Who it's for</h2>
+    <p>Contractors and sub-contractors in India and the Philippines with retention held on more than one job: civil, building, electrical, plumbing, interiors, road and drain works, private or public clients.</p>
+    <p>Related Open MSME tools: <strong>RAbill</strong> builds the running-account bills that deduct this retention, and <strong>SubLedger</strong> tracks the retention you hold back from your own sub-contractors. HoldBack is the other side: money held back from you.</p>
+
+    <h2>The rules it implements</h2>
+    <p><strong>None from any law.</strong> Retention rates, caps, the DLP length, the release shares and the client's payment period all come from your own contract, and you type them in. The tool ships no default rate. Government contract rules on retention in both countries change, and differ by department, so a built-in figure would be a guess.</p>
+    <p>The "half on completion, half at the end of the DLP" quick-fill button reflects one common pattern. One source for it is the FIDIC Conditions of Contract for Construction, MDB Harmonised Edition (June 2010), Sub-Clause 14.9 <em>Payment of Retention Money</em>. Many contracts differ, so check yours.</p>
+    <p>The tool's own conventions, stated in the interface:</p>
+    <ul>
+      <li><strong>DLP end.</strong> Completion plus the DLP months, on the same day of the month. If that day does not exist the end is the month's last day, so 31 January plus one month is 28 February, or the 29th in a leap year. If your contract or certificate gives another date, record it as a stated DLP end. The stated date always wins.</li>
+      <li><strong>Due and pay-by.</strong> A tranche is due from its trigger date, and overdue from the day after the pay-by date.</li>
+      <li><strong>Tranche amounts.</strong> Each tranche is its share of <em>all</em> retention deducted so far, so it grows if a bill comes after completion. Each share is rounded down to the paisa or centavo, and the remainder goes to the last tranche. The tranches always add up to exactly what was deducted.</li>
+      <li><strong>Releases.</strong> A release is not tied to a tranche. It pays off the tranche that falls due first.</li>
+      <li><strong>Rate check.</strong> Worked as the rate times the bill's work value, rounded half up to the paisa or centavo.</li>
+      <li><strong>Look-ahead.</strong> 30 days by default, which you can change. This is the tool's own setting, not a rule.</li>
+    </ul>
+
+    <h2>A worked example (made up)</h2>
+    <p>Every name and number here is invented, to show the arithmetic. It is the same case the tool's tests check. A school block has 5% retention, a 12-month DLP, release half on completion and half at the DLP end, and the client pays within 30 days.</p>
+    <pre tabindex="0">Bill   Date         Work value       Retention     Check
+RA-1   30 Jun 2025  ₹40,00,000.00   ₹2,00,000.00   5% exactly
+RA-2   30 Sep 2025  ₹35,00,000.00   ₹1,75,000.00   5% exactly
+RA-3   31 Dec 2025  ₹25,12,345.67   ₹1,25,617.28   5% = 1,25,617.2835, rounds to .28
+                    Deducted         ₹5,00,617.28
+
+Completion certified 31 Jan 2026  ->  DLP ends 31 Jan 2027
+Released 15 Apr 2026: ₹2,00,000.00   ->  held ₹3,00,617.28
+
+Tranche 1  50%  ₹2,50,308.64  falls due 31 Jan 2026, pay by 2 Mar 2026
+           released ₹2,00,000.00, outstanding ₹50,308.64
+           as of 29 Dec 2026: OVERDUE by 302 days
+Tranche 2  50%  ₹2,50,308.64  falls due 31 Jan 2027, pay by 2 Mar 2027
+           as of 29 Dec 2026: not yet due, 33 days to go
+
+Claim now: ₹50,308.64</pre>
+    <p>If RA-2 had deducted ₹1,85,000.00, the tool would flag ₹10,000.00 more than 5% of the work value. If the completion date had not been recorded, both tranches would read <em>cannot be dated</em> and the chase list would say so.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0">go build -o holdback-retention-dlp-bank-guarantee .
+./holdback-retention-dlp-bank-guarantee
+# then open http://127.0.0.1:8080/
+
+# another port or data file
+./holdback-retention-dlp-bank-guarantee -addr 127.0.0.1:8137 -data ~/holdback.json
+
+# the tests
+go test ./...</pre>
+
+    <h2>What it stores, and who can read it</h2>
+    <p>One JSON file, at the path given by <code>-data</code>. The path is printed at start-up and shown in the interface. The file holds your projects, bills, releases, dates and guarantee numbers. It is written readable by your own user account only, and written atomically, so an interrupted save leaves the previous file intact. Anyone who can open your account's files can read it. An empty, cut-off or unreadable file is refused at start-up rather than opened as a new, empty ledger.</p>
+    <p>The tool binds to the loopback address, answers only to a loopback host name, and makes <strong>no outbound network call of any kind</strong>.</p>
+
+    <h2>The ledger is append-only</h2>
+    <p>No entry is edited or deleted. A correction is a new entry that replaces the old one, and a mistake is withdrawn by a new entry that gives a reason. Both stay in the history, with the date you gave for the event and the time the entry was typed, shown separately. Totals are worked out by replaying the ledger, so a correction recorded late gives the same totals as one recorded in order. The ledger refuses a release that would make more money come back than was ever deducted.</p>
+    <p>There is no hash chain, so the tool does not claim the file is tamper-evident. Anyone who can edit the file by hand can change it.</p>
+
+    <div class="note">
+      <p><strong>Scope and accuracy.</strong> HoldBack knows only what you type into it. A bill you did not enter is not counted, and a date typed wrongly stays wrong. It does not read your contract, so the terms are only as right as your copy of them. It does not work out interest or compensation for late release, and it sends nothing to anyone. The claim statement is this tool's own working layout, not a form prescribed by any law or contract. Check every figure against the certified bills and the contract before you send it. This is not legal advice.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>HoldBack · part of Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
